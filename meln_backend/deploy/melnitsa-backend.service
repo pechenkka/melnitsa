@@ -1,0 +1,29 @@
+[Unit]
+Description=Alpha Mill Backend (FastAPI)
+After=network.target mysql.service redis.service
+Wants=mysql.service redis.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/melnitsa/backend
+EnvironmentFile=/etc/melnitsa/backend.env
+ExecStart=/var/www/melnitsa/venv/bin/gunicorn app.main:app \
+    --worker-class uvicorn.workers.UvicornWorker \
+    --workers 2 \
+    --bind 127.0.0.1:8001 \
+    --timeout 120 \
+    --access-logfile /var/log/melnitsa/access.log \
+    --error-logfile /var/log/melnitsa/error.log \
+    --log-level info
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=30
+TimeoutStopSec=30
+KillMode=mixed
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

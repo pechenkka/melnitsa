@@ -1,0 +1,7 @@
+# Allowlist for sqlalchemy.text usage.
+#
+# Add file paths relative to the repo root. Supports glob patterns.
+# Example:
+# backend/app/db/legacy_queries.py
+# backend/app/db/legacy/*.py
+backend/alembic/versions/*.py

@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico">
+<title>Alpha Mill Admin</title>
+<script defer src="/js/i18n-languages.js"></script>
+<script defer src="/js/i18n-google.js"></script>
+<style>
+:root {
+  --bg: #0f1219;
+  --bg-card: #1a1f2e;
+  --bg-sidebar: #141824;
+  --bg-input: #232839;
+  --bg-hover: #252b3d;
+  --border: #2a3042;
+  --text: #e2e8f0;
+  --text-dim: #8892a8;
+  --text-bright: #f8fafc;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --blue: #3b82f6;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.3);
+  --font: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hover)}
+
+
+#app{display:flex;height:100vh}
+#sidebar{width:220px;background:var(--bg-sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#sidebar .logo{padding:20px 16px;font-size:16px;font-weight:700;color:var(--text-bright);border-bottom:1px solid var(--border);letter-spacing:-.3px}
+#sidebar .logo span{color:var(--accent)}
+#sidebar nav{flex:1;padding:12px 8px}
+#sidebar nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;color:var(--text-dim);font-size:13px;margin-bottom:2px;transition:background .15s,color .15s}
+#sidebar nav a:hover,#sidebar nav a.active{background:var(--bg-hover);color:var(--text-bright)}
+#sidebar nav a.active{background:var(--accent);color:#fff}
+#sidebar .user-box{padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim)}
+#sidebar .user-box .uname{color:var(--text);font-weight:500;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis}
+#sidebar .user-box button{margin-top:6px;background:none;border:1px solid var(--border);color:var(--text-dim);padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px}
+#sidebar .user-box button:hover{border-color:var(--red);color:var(--red)}
+.admin-lang{margin-top:10px;position:relative}
+.admin-lang-btn{width:100%;padding:7px 28px 7px 10px;background:var(--bg-input);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;font-family:var(--font);transition:border-color .15s}
+.admin-lang-btn:hover{border-color:var(--accent)}
+.admin-lang-btn::after{content:'';position:absolute;right:10px;top:50%;transform:translateY(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--text-dim)}
+.admin-lang-menu{display:none;position:absolute;bottom:100%;left:0;right:0;margin-bottom:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;max-height:260px;overflow-y:auto;z-index:200;box-shadow:0 -4px 16px rgba(0,0,0,.4)}
+.admin-lang-menu.open{display:block}
+.admin-lang-menu a{display:block;padding:7px 12px;color:var(--text-dim);font-size:12px;text-decoration:none;transition:background .1s,color .1s}
+.admin-lang-menu a:hover{background:var(--bg-hover);color:var(--text-bright)}
+.admin-lang-menu a.active{background:var(--accent);color:#fff}
+#content{flex:1;overflow-y:auto;padding:24px 28px}
+
+
+.login-wrap{display:flex;align-items:center;justify-content:center;height:100vh;width:100%}
+.login-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:36px;width:380px;box-shadow:var(--shadow)}
+.login-box h1{font-size:20px;margin-bottom:4px;color:var(--text-bright)}
+.login-box p{color:var(--text-dim);font-size:13px;margin-bottom:24px}
+
+
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;font-family:var(--font);outline:none;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group .checkbox-row{display:flex;align-items:center;gap:8px}
+.form-group .checkbox-row input{width:auto}
+
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;border:none;cursor:pointer;font-family:var(--font);transition:background .15s,opacity .15s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover:not(:disabled){opacity:.85}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover:not(:disabled){background:var(--bg-hover);border-color:var(--text-dim)}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover:not(:disabled){opacity:.85}
+.btn-block{width:100%;justify-content:center}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-hdr h2{font-size:20px;font-weight:600;color:var(--text-bright)}
+
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat-card .label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-card .value{font-size:28px;font-weight:700;color:var(--text-bright)}
+.stat-card .sub{font-size:12px;color:var(--text-dim);margin-top:4px}
+
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);font-weight:600;background:var(--bg-sidebar);position:sticky;top:0}
+tr:hover td{background:var(--bg-hover)}
+td{font-size:13px}
+
+
+.pagination{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px;color:var(--text-dim)}
+.pagination .pages{display:flex;gap:4px}
+.pagination .pages button{padding:5px 10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:4px;cursor:pointer;font-size:12px}
+.pagination .pages button:hover{background:var(--bg-hover)}
+.pagination .pages button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-blue{background:rgba(59,130,246,.15);color:var(--blue)}
+.badge-yellow{background:rgba(234,179,8,.15);color:var(--yellow)}
+
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.modal h3{font-size:16px;font-weight:600;color:var(--text-bright);margin-bottom:16px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+
+
+.alert{padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:16px}
+.alert-error{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.alert-ok{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+
+
+.loading{text-align:center;padding:40px;color:var(--text-dim)}
+.spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+.filter-bar select,.filter-bar input{padding:7px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:13px;font-family:var(--font)}
+
+
+.detail-grid{display:grid;grid-template-columns:140px 1fr;gap:8px 16px;font-size:13px}
+.detail-grid .dk{color:var(--text-dim);font-weight:600}
+.detail-grid .dv{color:var(--text);word-break:break-all}
+
+
+.activity-list{list-style:none}
+.activity-list li{padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.activity-list li:last-child{border:none}
+.activity-list .action{color:var(--accent);font-weight:500}
+.activity-list .time{color:var(--text-dim);font-size:11px;float:right}
+
+
+@media(max-width:768px){
+  #sidebar{width:180px}
+  #content{padding:16px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+
+
+.modal-lg{width:700px}
+
+
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-header h3{margin:0;font-size:16px;font-weight:600;color:var(--text-bright)}
+.modal-body{margin-bottom:4px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.modal-close{background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;padding:0 4px;line-height:1;border-radius:4px}
+.modal-close:hover{color:var(--red);background:rgba(239,68,68,.1)}
+
+
+.btn-secondary{background:var(--bg-hover);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover:not(:disabled){background:var(--bg-input);border-color:var(--text-dim)}
+
+
+.alert-info{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+
+
+.perm-dnd{display:flex;gap:8px;height:280px;align-items:stretch}
+.perm-col{flex:1;display:flex;flex-direction:column;min-width:0}
+.perm-col-hdr{font-size:11px;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.perm-col-hdr small{font-size:10px;text-transform:none;letter-spacing:0;opacity:.7}
+.perm-list{flex:1;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:4px;background:var(--bg-input)}
+.perm-list.drag-over{border-color:var(--accent);background:rgba(99,102,241,.07)}
+.perm-group{margin-bottom:4px}
+.perm-group-hdr{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;padding:3px 6px 1px;letter-spacing:.5px}
+.perm-item{padding:4px 8px;border-radius:4px;font-size:12px;cursor:pointer;color:var(--text);transition:background .1s;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.perm-item:hover{background:var(--bg-hover)}
+.perm-item[draggable="true"]:active{opacity:.6}
+.perm-assigned-item{background:rgba(99,102,241,.15);color:var(--accent-hover)}
+.perm-assigned-item:hover{background:rgba(99,102,241,.28)}
+.perm-x{float:right;color:var(--text-dim);font-size:13px;line-height:1;margin-left:4px;pointer-events:none}
+.perm-arrows{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px 2px 0}
+.perm-arrows .btn{padding:4px 7px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+const S = {user:null, page:'login', pageData:{}};
+const API = '/admin/api';
+
+
+async function api(path, opts={}) {
+  const url = API + path;
+  const o = {credentials:'same-origin', headers:{}, ...opts};
+  if (o.body && typeof o.body === 'object' && !(o.body instanceof FormData)) {
+    o.headers['Content-Type'] = 'application/json';
+    o.body = JSON.stringify(o.body);
+  }
+  const r = await fetch(url, o);
+  if (r.status === 401 || r.status === 403) {
+    if (S.page !== 'login') { S.user = null; go('login'); }
+    const d = await r.json().catch(()=>({}));
+    throw new Error(d.detail || 'Unauthorized');
+  }
+  if (!r.ok) {
+    const d = await r.json().catch(()=>({}));
+    throw new Error(d.detail || `Error ${r.status}`);
+  }
+  const ct = r.headers.get('content-type') || '';
+  if (ct.includes('text/csv')) return r.blob();
+  return r.json();
+}
+
+
+function go(page, data={}) {
+  S.page = page;
+  S.pageData = data;
+  window.location.hash = page;
+  render();
+}
+
+function hashRoute() {
+  const h = (window.location.hash||'#login').slice(1).split('/');
+  return {page: h[0] || 'login', id: h[1]};
+}
+
+window.addEventListener('hashchange', () => {
+  if (S._skipHash) { S._skipHash = false; return; }
+  const r = hashRoute();
+  if (!S.user && r.page !== 'login') { go('login'); return; }
+  S.page = r.page;
+  S.pageData = {id: r.id};
+  render();
+});
+
+
+function render() {
+  const app = document.getElementById('app');
+  document.body.setAttribute('data-admin-page', S.page);
+  document.body.setAttribute('data-admin-loaded', 'false');
+  if (S.page === 'login') { app.innerHTML = loginPage(); bindLogin(); return; }
+  if (!S.user) { go('login'); return; }
+  const requiredPerm = PAGE_PERMS[S.page];
+  if (requiredPerm !== undefined && requiredPerm !== null && !hasPermission(requiredPerm)) {
+    S.page = 'dashboard';
+  }
+
+  app.innerHTML = layout();
+  bindSidebar();
+  const c = document.getElementById('content');
+  switch(S.page) {
+    case 'dashboard': loadDashboard(c); break;
+    case 'leads': loadLeads(c); break;
+    case 'events': loadEvents(c); break;
+    case 'users': loadUsers(c); break;
+    case 'roles': loadRoles(c); break;
+    case 'audit': loadAudit(c); break;
+    case 'exports': loadExports(c); break;
+    case 'settings': loadSettings(c); break;
+    case 'chatbot': loadChatbot(c); break;
+    default: loadDashboard(c);
+  }
+}
+
+function markPageLoaded() {
+  document.body.setAttribute('data-admin-loaded', 'true');
+}
+
+
+function esc(s) { if(s==null)return''; const d=document.createElement('div'); d.textContent=String(s); return d.innerHTML; }
+function fmtDate(s) { if(!s)return'-'; try{return new Date(s).toLocaleString();}catch{return s;} }
+function showLoading() { return '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">Loading...</p></div>'; }
+function showAlert(msg, type='error') { return `<div class="alert alert-${type}">${esc(msg)}</div>`; }
+
+function paginationHTML(pag, onPage) {
+  if (!pag || pag.pages <= 1) return '';
+  let h = '<div class="pagination"><span>Page '+pag.page+' of '+pag.pages+' ('+pag.total+' total)</span><div class="pages">';
+  const start = Math.max(1, pag.page - 3);
+  const end = Math.min(pag.pages, pag.page + 3);
+  if (start > 1) h += `<button data-p="1">1</button>`;
+  if (start > 2) h += '<span style="padding:5px">...</span>';
+  for (let i=start;i<=end;i++) h += `<button data-p="${i}" class="${i===pag.page?'active':''}">${i}</button>`;
+  if (end < pag.pages-1) h += '<span style="padding:5px">...</span>';
+  if (end < pag.pages) h += `<button data-p="${pag.pages}">${pag.pages}</button>`;
+  h += '</div></div>';
+  return h;
+}
+
+function bindPagination(el, loadFn) {
+  el.querySelectorAll('.pagination .pages button').forEach(b => {
+    b.onclick = () => loadFn(parseInt(b.dataset.p));
+  });
+}
+
+function closeModal() {
+  const m = document.querySelector('.modal-overlay');
+  if (m) m.remove();
+}
+
+function showModal(title, bodyHtml) {
+  closeModal();
+  const div = document.createElement('div');
+  div.className = 'modal-overlay';
+  div.innerHTML = `<div class="modal"><h3>${esc(title)}</h3>${bodyHtml}</div>`;
+  div.addEventListener('click', e => { if(e.target===div) closeModal(); });
+  document.body.appendChild(div);
+  return div.querySelector('.modal');
+}
+
+
+function loginPage() {
+  return `<div class="login-wrap" data-testid="admin-login-page"><div class="login-box">
+    <h1>Alpha Mill</h1><p>Admin panel - localhost access only</p>
+    <div id="login-alert"></div>
+    <form id="login-form" data-testid="admin-login-form">
+      <div class="form-group"><label>Login</label><input type="text" id="l-username" data-testid="admin-login-username" required autocomplete="username"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="l-pass" data-testid="admin-login-password" required autocomplete="current-password"></div>
+      <div class="form-group" id="totp-group" style="display:none"><label>TOTP Code</label><input type="text" id="l-totp" maxlength="8" autocomplete="one-time-code"></div>
+      <button type="submit" class="btn btn-primary btn-block" id="l-btn" data-testid="admin-login-submit">Sign In</button>
+    </form></div></div>`;
+}
+
+function bindLogin() {
+  const form = document.getElementById('login-form');
+  if (!form) return;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('l-btn');
+    const alert = document.getElementById('login-alert');
+    btn.disabled = true; btn.textContent = 'Signing in...'; alert.innerHTML = '';
+    try {
+      const body = {username: document.getElementById('l-username').value, password: document.getElementById('l-pass').value};
+      const totp = document.getElementById('l-totp').value;
+      if (totp) body.totp_code = totp;
+      const r = await api('/login', {method:'POST', body});
+      if (r.ok) {
+        const me = await api('/me');
+        S.user = me;
+        go('dashboard');
+      }
+    } catch(err) {
+      if (err.message && err.message.includes('TOTP')) {
+        document.getElementById('totp-group').style.display = 'block';
+        alert.innerHTML = showAlert('Please enter your TOTP code');
+      } else {
+        alert.innerHTML = showAlert(err.message);
+      }
+    } finally { btn.disabled = false; btn.textContent = 'Sign In'; }
+  };
+}
+
+
+function hasPermission(perm) {
+  if (!S.user) return false;
+  if (S.user.is_superuser) return true;
+  return Array.isArray(S.user.permissions) && S.user.permissions.indexOf(perm) !== -1;
+}
+
+const PAGE_PERMS = {
+  dashboard: null,
+  leads: 'leads.read',
+  events: 'events.read',
+  users: 'admin.read',
+  roles: 'admin.read',
+  audit: 'audit.read',
+  exports: 'export.csv',
+  settings: 'settings.read',
+  chatbot: 'chatbot.manage',
+};
+
+
+function layout() {
+  const items = [
+    ['dashboard','Dashboard', null],
+    ['leads','Leads', 'leads.read'],
+    ['events','Events', 'events.read'],
+    ['users','Users', 'admin.read'],
+    ['roles','Roles', 'admin.read'],
+    ['audit','Audit Log', 'audit.read'],
+    ['exports','Exports', 'export.csv'],
+    ['settings','Settings', 'settings.read'],
+    ['chatbot','Chatbot', 'chatbot.manage'],
+  ];
+  const nav = items
+    .filter(([,, perm]) => !perm || hasPermission(perm))
+    .map(([k,v])=> `<a href="#${k}" data-page="${k}" data-testid="admin-nav-${k}" class="${S.page===k?'active':''}">${v}</a>`)
+    .join('');
+  const uname = S.user ? esc(S.user.username) : '';
+  return `<div id="sidebar" data-testid="admin-sidebar">
+    <div class="logo"><span>Alpha</span> Terminal</div>
+    <nav>${nav}</nav>
+    <div class="user-box"><div class="uname">${uname}</div><div>${S.user&&S.user.is_superuser?'<span class="badge badge-blue">superuser</span>':''}</div>
+    <button id="logout-btn" data-testid="admin-logout-btn">Sign Out</button><div class="admin-lang"><button type="button" class="admin-lang-btn" id="admin-lang-btn">Русский</button><div class="admin-lang-menu" id="admin-lang-menu"></div></div></div>
+  </div><div id="content" data-testid="admin-content"></div>`;
+}
+
+var ADMIN_I18N = {
+  ru:{Dashboard:'Панель управления',Leads:'Заявки',Events:'События',Users:'Пользователи',Roles:'Роли','Audit Log':'Журнал аудита',Exports:'Экспорт',Settings:'Настройки','Sign Out':'Выйти','Sign In':'Войти','Recent Activity':'Последние действия','No recent activity':'Нет последних действий'},
+  kk:{Dashboard:'Басқару тақтасы',Leads:'Өтінімдер',Events:'Оқиғалар',Users:'Пайдаланушылар',Roles:'Рөлдер','Audit Log':'Аудит журналы',Exports:'Экспорт',Settings:'Баптаулар','Sign Out':'Шығу','Sign In':'Кіру','Recent Activity':'Соңғы әрекеттер','No recent activity':'Соңғы әрекеттер жоқ'},
+  'zh-CN':{Dashboard:'控制面板',Leads:'线索',Events:'事件',Users:'用户',Roles:'角色','Audit Log':'审计日志',Exports:'导出',Settings:'设置','Sign Out':'退出','Sign In':'登录','Recent Activity':'最近活动','No recent activity':'暂无最近活动'},
+  de:{Dashboard:'Übersicht',Leads:'Anfragen',Events:'Ereignisse',Users:'Benutzer',Roles:'Rollen','Audit Log':'Prüfprotokoll',Exports:'Exporte',Settings:'Einstellungen','Sign Out':'Abmelden','Sign In':'Anmelden','Recent Activity':'Letzte Aktivität','No recent activity':'Keine Aktivitäten'},
+  fr:{Dashboard:'Tableau de bord',Leads:'Prospects',Events:'Événements',Users:'Utilisateurs',Roles:'Rôles','Audit Log':'Journal d\'audit',Exports:'Exportations',Settings:'Paramètres','Sign Out':'Déconnexion','Sign In':'Connexion','Recent Activity':'Activité récente','No recent activity':'Aucune activité récente'},
+  it:{Dashboard:'Pannello',Leads:'Contatti',Events:'Eventi',Users:'Utenti',Roles:'Ruoli','Audit Log':'Registro audit',Exports:'Esportazioni',Settings:'Impostazioni','Sign Out':'Esci','Sign In':'Accedi','Recent Activity':'Attività recente','No recent activity':'Nessuna attività recente'},
+  sr:{Dashboard:'Контролна табла',Leads:'Упити',Events:'Догађаји',Users:'Корисници',Roles:'Улоге','Audit Log':'Ревизија',Exports:'Извоз',Settings:'Подешавања','Sign Out':'Одјава','Sign In':'Пријава','Recent Activity':'Недавна активност','No recent activity':'Нема недавне активности'},
+  ja:{Dashboard:'ダッシュボード',Leads:'リード',Events:'イベント',Users:'ユーザー',Roles:'ロール','Audit Log':'監査ログ',Exports:'エクスポート',Settings:'設定','Sign Out':'ログアウト','Sign In':'ログイン','Recent Activity':'最近のアクティビティ','No recent activity':'最近のアクティビティはありません'},
+  es:{Dashboard:'Panel',Leads:'Contactos',Events:'Eventos',Users:'Usuarios',Roles:'Roles','Audit Log':'Registro de auditoría',Exports:'Exportaciones',Settings:'Configuración','Sign Out':'Cerrar sesión','Sign In':'Iniciar sesión','Recent Activity':'Actividad reciente','No recent activity':'Sin actividad reciente'},
+  pt:{Dashboard:'Painel',Leads:'Contatos',Events:'Eventos',Users:'Usuários',Roles:'Papéis','Audit Log':'Registro de auditoria',Exports:'Exportações',Settings:'Configurações','Sign Out':'Sair','Sign In':'Entrar','Recent Activity':'Atividade recente','No recent activity':'Sem atividade recente'},
+  ar:{Dashboard:'لوحة التحكم',Leads:'العملاء المحتملون',Events:'أحداث',Users:'المستخدمون',Roles:'الأدوار','Audit Log':'سجل التدقيق',Exports:'تصدير',Settings:'الإعدادات','Sign Out':'تسجيل الخروج','Sign In':'تسجيل الدخول','Recent Activity':'النشاط الأخير','No recent activity':'لا يوجد نشاط حديث'},
+  tr:{Dashboard:'Gösterge Paneli',Leads:'Başvurular',Events:'Etkinlikler',Users:'Kullanıcılar',Roles:'Roller','Audit Log':'Denetim Günlüğü',Exports:'Dışa Aktarım',Settings:'Ayarlar','Sign Out':'Çıkış','Sign In':'Giriş','Recent Activity':'Son Etkinlik','No recent activity':'Son etkinlik yok'},
+  hi:{Dashboard:'डैशबोर्ड',Leads:'लीड',Events:'इवेंट',Users:'उपयोगकर्ता',Roles:'भूमिकाएँ','Audit Log':'ऑडिट लॉग',Exports:'निर्यात',Settings:'सेटिंग्स','Sign Out':'लॉग आउट','Sign In':'लॉग इन','Recent Activity':'हाल की गतिविधि','No recent activity':'कोई हालिया गतिविधि नहीं'},
+  ko:{Dashboard:'대시보드',Leads:'리드',Events:'이벤트',Users:'사용자',Roles:'역할','Audit Log':'감사 로그',Exports:'내보내기',Settings:'설정','Sign Out':'로그아웃','Sign In':'로그인','Recent Activity':'최근 활동','No recent activity':'최근 활동 없음'},
+  uz:{Dashboard:'Boshqaruv paneli',Leads:'Arizalar',Events:'Voqealar',Users:'Foydalanuvchilar',Roles:'Rollar','Audit Log':'Audit jurnali',Exports:'Eksport',Settings:'Sozlamalar','Sign Out':'Chiqish','Sign In':'Kirish','Recent Activity':'Oxirgi faoliyat','No recent activity':'Oxirgi faoliyat yo\u02BBq'},
+  pl:{Dashboard:'Panel',Leads:'Zapytania',Events:'Wydarzenia',Users:'Użytkownicy',Roles:'Role','Audit Log':'Dziennik audytu',Exports:'Eksporty',Settings:'Ustawienia','Sign Out':'Wyloguj','Sign In':'Zaloguj','Recent Activity':'Ostatnia aktywność','No recent activity':'Brak ostatniej aktywności'},
+  nl:{Dashboard:'Dashboard',Leads:'Leads',Events:'Evenementen',Users:'Gebruikers',Roles:'Rollen','Audit Log':'Auditlogboek',Exports:'Exports',Settings:'Instellingen','Sign Out':'Uitloggen','Sign In':'Inloggen','Recent Activity':'Recente activiteit','No recent activity':'Geen recente activiteit'},
+  uk:{Dashboard:'Панель керування',Leads:'Заявки',Events:'Події',Users:'Користувачі',Roles:'Ролі','Audit Log':'Журнал аудиту',Exports:'Експорт',Settings:'Налаштування','Sign Out':'Вийти','Sign In':'Увійти','Recent Activity':'Остання активність','No recent activity':'Немає останньої активності'}
+};
+
+function bindAdminLanguageSwitcher() {
+  if (!window.AlphaI18n) return;
+  const btn = document.getElementById('admin-lang-btn');
+  const menu = document.getElementById('admin-lang-menu');
+  if (!btn || !menu) return;
+  const langs = window.AlphaI18nLanguages || [];
+  menu.innerHTML = langs.map(l => `<a href="#" data-lang="${l.code}">${l.label}</a>`).join('');
+  const baseLang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+  const current = window.AlphaI18n.getCurrentLang(baseLang || window.AlphaI18n.detectBrowserLang());
+  function setActive(code) {
+    var found = langs.find(function(l){ return l.code === code; });
+    if (found) btn.textContent = found.label;
+    menu.querySelectorAll('a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-lang') === code); });
+  }
+  setActive(current);
+  window.AlphaI18n.applyPackageLang(current, ADMIN_I18N[current]);
+  btn.addEventListener('click', function(e) { e.stopPropagation(); menu.classList.toggle('open'); });
+  menu.querySelectorAll('a').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      var code = a.getAttribute('data-lang');
+      setActive(code);
+      menu.classList.remove('open');
+      window.AlphaI18n.applyPackageLang(code, ADMIN_I18N[code]);
+    });
+  });
+  document.addEventListener('click', function() { menu.classList.remove('open'); });
+}
+
+function bindSidebar() {
+  bindAdminLanguageSwitcher();
+  document.getElementById('logout-btn').onclick = async () => {
+    try { await api('/logout',{method:'POST'}); } catch{}
+    S.user = null; go('login');
+  };
+}
+
+
+async function loadDashboard(c) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Dashboard</h2></div>' + showLoading();
+  try {
+    const r = await api('/dashboard');
+    const d = r.dashboard;
+    const t = d.totals, w = d.this_week;
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Dashboard</h2></div>';
+    h += '<div class="stats-grid">';
+    h += statCard('Leads', t.leads, `+${w.leads} this week`);
+    h += statCard('Events', t.events, `+${w.events} this week`);
+    h += '</div>';
+    h += '<div class="card"><h3 style="margin-bottom:12px;font-size:15px;color:var(--text-bright)">Recent Activity</h3>';
+    if (d.recent_activity && d.recent_activity.length) {
+      h += '<ul class="activity-list">';
+      d.recent_activity.forEach(a => {
+        h += `<li><span class="action">${esc(a.action)}</span> on <strong>${esc(a.entity)}</strong>${a.entity_id?' #'+a.entity_id:''} ${a.description?'- '+esc(a.description):''}<span class="time">${fmtDate(a.created_at)}</span></li>`;
+      });
+      h += '</ul>';
+    } else { h += '<p style="color:var(--text-dim)">No recent activity</p>'; }
+    h += '</div>';
+    c.innerHTML = h;
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+function statCard(label, value, sub) {
+  return `<div class="stat-card"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub)}</div></div>`;
+}
+
+
+
+
+async function loadLeads(c, page=1) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Leads</h2></div>' + showLoading();
+  try {
+    const r = await api(`/leads?page=${page}&per_page=20`);
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Leads</h2></div>';
+    h += '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Email</th><th>Name</th><th>Source</th><th>Created</th><th>Actions</th></tr></thead><tbody>';
+    if (r.items && r.items.length) {
+      r.items.forEach(l => {
+        h += `<tr><td>${l.id}</td><td>${esc(l.email||'-')}</td><td>${esc(l.name||'-')}</td><td><span class="badge badge-blue">${esc(l.source||'unknown')}</span></td><td>${fmtDate(l.created_at)}</td>
+          <td><button class="btn btn-sm btn-outline" data-view="${l.id}">View</button> <button class="btn btn-sm btn-danger" data-del="${l.id}">Del</button></td></tr>`;
+      });
+    } else { h += '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">No leads</td></tr>'; }
+    h += '</tbody></table></div>';
+    h += paginationHTML(r.pagination);
+    h += '</div>';
+    c.innerHTML = h;
+    bindPagination(c, p => loadLeads(c, p));
+    c.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewLead(b.dataset.view));
+    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delConfirm('lead', b.dataset.del, `/leads/${b.dataset.del}`, ()=>loadLeads(c,page)));
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+async function viewLead(id) {
+  try {
+    const r = await api(`/leads/${id}`);
+    const i = r.item;
+    let body = '<div class="detail-grid">';
+    body += dkv('ID',i.id)+dkv('Email',i.email)+dkv('Phone',i.phone)+dkv('Name',i.name)+dkv('Direction',i.direction)+dkv('Source',i.source)+(i.notes?dkv('Message',i.notes):'')+dkv('PII Hash',i.pii_hash)+dkv('Created',fmtDate(i.created_at));
+    body += '</div>';
+    if (i.events && i.events.length) {
+      body += '<h4 style="margin:16px 0 8px;font-size:14px;color:var(--text-bright)">Events</h4><table><thead><tr><th>ID</th><th>Type</th><th>Created</th></tr></thead><tbody>';
+      i.events.forEach(e => { body += `<tr><td>${e.id}</td><td>${esc(e.event_type)}</td><td>${fmtDate(e.created_at)}</td></tr>`; });
+      body += '</tbody></table>';
+    }
+    body += '<div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Close</button></div>';
+    showModal('Lead #'+id, body);
+  } catch(err) { alert(err.message); }
+}
+
+function dkv(k,v) { return `<div class="dk">${esc(k)}</div><div class="dv">${esc(v!=null?v:'-')}</div>`; }
+
+
+async function loadEvents(c, page=1) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Events</h2></div>' + showLoading();
+  try {
+    const r = await api(`/events?page=${page}&per_page=50`);
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Events</h2></div>';
+    h += '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>Lead ID</th><th>Created</th><th>Actions</th></tr></thead><tbody>';
+    if (r.items && r.items.length) {
+      r.items.forEach(e => {
+        h += `<tr><td>${e.id}</td><td><span class="badge badge-blue">${esc(e.event_type)}</span></td><td>${e.lead_id||'-'}</td><td>${fmtDate(e.created_at)}</td>
+          <td><button class="btn btn-sm btn-outline" data-view="${e.id}">View</button> <button class="btn btn-sm btn-danger" data-del="${e.id}">Del</button></td></tr>`;
+      });
+    } else { h += '<tr><td colspan="5" style="text-align:center;color:var(--text-dim)">No events</td></tr>'; }
+    h += '</tbody></table></div>';
+    h += paginationHTML(r.pagination);
+    h += '</div>';
+    c.innerHTML = h;
+    bindPagination(c, p => loadEvents(c, p));
+    c.querySelectorAll('[data-view]').forEach(b => b.onclick = () => viewEvent(b.dataset.view));
+    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delConfirm('event', b.dataset.del, `/events/${b.dataset.del}`, ()=>loadEvents(c,page)));
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+async function viewEvent(id) {
+  try {
+    const r = await api(`/events/${id}`);
+    const i = r.item;
+    let body = '<div class="detail-grid">';
+    body += dkv('ID',i.id)+dkv('Type',i.event_type)+dkv('Lead ID',i.lead_id)+dkv('Created',fmtDate(i.created_at));
+    body += '</div>';
+    if (i.extra_json) {
+      body += '<h4 style="margin:16px 0 8px;font-size:14px;color:var(--text-bright)">Extra Data</h4>';
+      body += `<pre style="background:var(--bg-input);padding:12px;border-radius:6px;font-size:12px;overflow-x:auto;color:var(--text)">${esc(JSON.stringify(i.extra_json,null,2))}</pre>`;
+    }
+    body += '<div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Close</button></div>';
+    showModal('Event #'+id, body);
+  } catch(err) { alert(err.message); }
+}
+
+
+let subsFilter = '';
+async function loadSubscribers(c, page=1) {
+  c.innerHTML = '<div class="page-hdr"><h2>Subscribers</h2></div>' + showLoading();
+  try {
+    let url = `/subscribers?page=${page}&per_page=50`;
+    if (subsFilter === 'active') url += '&is_active=true';
+    else if (subsFilter === 'inactive') url += '&is_active=false';
+    const r = await api(url);
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Subscribers</h2></div>';
+    h += '<div class="filter-bar"><label style="font-size:13px;color:var(--text-dim)">Filter:</label>';
+    h += `<select id="sub-filter"><option value="" ${subsFilter===''?'selected':''}>All</option><option value="active" ${subsFilter==='active'?'selected':''}>Active</option><option value="inactive" ${subsFilter==='inactive'?'selected':''}>Inactive</option></select></div>`;
+    h += '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Email</th><th>Name</th><th>Status</th><th>Subscribed</th><th>Actions</th></tr></thead><tbody>';
+    if (r.items && r.items.length) {
+      r.items.forEach(s => {
+        const st = s.is_active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>';
+        h += `<tr><td>${s.id}</td><td>${esc(s.email)}</td><td>${esc(s.name||'-')}</td><td>${st}</td><td>${fmtDate(s.subscribed_at)}</td>
+          <td><button class="btn btn-sm ${s.is_active?'btn-outline':'btn-success'}" data-toggle="${s.id}">${s.is_active?'Deactivate':'Activate'}</button> <button class="btn btn-sm btn-danger" data-del="${s.id}">Del</button></td></tr>`;
+      });
+    } else { h += '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">No subscribers</td></tr>'; }
+    h += '</tbody></table></div>';
+    h += paginationHTML(r.pagination);
+    h += '</div>';
+    c.innerHTML = h;
+    document.getElementById('sub-filter').onchange = (e) => { subsFilter = e.target.value; loadSubscribers(c, 1); };
+    bindPagination(c, p => loadSubscribers(c, p));
+    c.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+      try { await api(`/subscribers/${b.dataset.toggle}/status`, {method:'PUT'}); loadSubscribers(c, page); } catch(err) { alert(err.message); }
+    });
+    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delConfirm('subscriber', b.dataset.del, `/subscribers/${b.dataset.del}`, ()=>loadSubscribers(c,page)));
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+
+async function loadUsers(c, page=1) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Admin Users</h2><button class="btn btn-primary" id="add-user-btn">+ New User</button></div>' + showLoading();
+  try {
+    const r = await api(`/users?page=${page}&per_page=50`);
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Admin Users</h2><button class="btn btn-primary" id="add-user-btn">+ New User</button></div>';
+    h += '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Full Name</th><th>Active</th><th>Superuser</th><th>Roles</th><th>Last Login</th><th>2FA</th><th>Actions</th></tr></thead><tbody>';
+    if (r.items && r.items.length) {
+      r.items.forEach(u => {
+        const active = u.is_active ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-red">No</span>';
+        const su = u.is_superuser ? '<span class="badge badge-blue">Yes</span>' : '-';
+        const roles = u.roles.map(r=>'<span class="badge badge-yellow">'+esc(r.name)+'</span>').join(' ') || '-';
+        const twofa = u.totp_enabled ? '<span class="badge badge-green">On</span>' : '<span class="badge badge-red">Off</span>';
+        const deactDisabled = !u.is_active ? ' disabled title="Already inactive"' : '';
+        h += `<tr><td>${u.id}</td><td>${esc(u.username)}</td><td>${esc(u.full_name||'-')}</td><td>${active}</td><td>${su}</td><td>${roles}</td><td>${fmtDate(u.last_login_at)}</td><td>${twofa}</td>
+          <td><button class="btn btn-sm btn-outline" data-edit="${u.id}">Edit</button> <button class="btn btn-sm btn-danger" data-deact="${u.id}"${deactDisabled}>Deactivate</button></td></tr>`;
+      });
+    } else { h += '<tr><td colspan="9" style="text-align:center;color:var(--text-dim)">No users</td></tr>'; }
+    h += '</tbody></table></div>';
+    h += paginationHTML(r.pagination);
+    h += '</div>';
+    c.innerHTML = h;
+    document.getElementById('add-user-btn').onclick = () => userForm();
+    bindPagination(c, p => loadUsers(c, p));
+    c.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => userForm(parseInt(b.dataset.edit)));
+    c.querySelectorAll('[data-deact]').forEach(b => b.onclick = () => deactivateUserConfirm(b.dataset.deact, ()=>loadUsers(c,page)));
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+async function userForm(id) {
+  let item = null, allRoles = [];
+  try {
+    const rolesR = await api('/roles?per_page=200');
+    allRoles = rolesR.items || [];
+    if (id) { const r = await api(`/users/${id}`); item = r.item; }
+  } catch(err) { alert(err.message); return; }
+  const t = id ? 'Edit User' : 'New User';
+  const userRoleIds = item ? item.roles.map(r=>r.id) : [];
+  let rolesChecks = allRoles.map(r => {
+    const chk = userRoleIds.includes(r.id) ? 'checked' : '';
+    return `<div class="checkbox-row"><input type="checkbox" value="${r.id}" class="role-chk" ${chk}><label style="margin:0">${esc(r.name)}</label></div>`;
+  }).join('');
+  if (!rolesChecks) rolesChecks = '<p style="color:var(--text-dim)">No roles available</p>';
+
+  let formBody;
+  if (id) {
+    formBody = `<div id="user-alert"></div>
+      <div class="form-group"><label>Username</label><input value="${esc(item.username)}" disabled></div>
+      <div class="form-group"><label>Full Name</label><input id="uf-fullname" type="text" value="${esc(item.full_name||'')}"></div>
+      <div class="form-group"><label>New Password (leave blank to keep)</label><input id="uf-pass" type="password" minlength="12"></div>
+      <div class="form-group"><div class="checkbox-row"><input type="checkbox" id="uf-active" ${item.is_active?'checked':''}><label style="margin:0">Active</label></div></div>
+      <div class="form-group"><label>Roles</label>${rolesChecks}</div>
+      <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="uf-save">Save</button></div>`;
+  } else {
+    formBody = `<div id="user-alert"></div>
+      <div class="form-group"><label>Username</label><input id="uf-username" type="text" required></div>
+      <div class="form-group"><label>Full Name</label><input id="uf-fullname" type="text"></div>
+      <div class="form-group">
+        <label>Temporary Password <small style="text-transform:none;letter-spacing:0;font-weight:400">(leave blank to auto-generate)</small></label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="uf-pass" type="text" style="flex:1;font-family:monospace" placeholder="Click Generate or type (min 12 chars)">
+          <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('uf-pass').value=generatePassword()">Generate</button>
+        </div>
+      </div>
+      <div class="form-group"><label>Roles</label>${rolesChecks}</div>
+      <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="uf-save">Save</button></div>`;
+  }
+  showModal(t, formBody);
+  document.getElementById('uf-save').onclick = async () => {
+    const alertEl = document.getElementById('user-alert');
+    try {
+      const roleIds = Array.from(document.querySelectorAll('.role-chk:checked')).map(c=>parseInt(c.value));
+      if (id) {
+        const data = {role_ids: roleIds, full_name: document.getElementById('uf-fullname').value || null};
+        const pass = document.getElementById('uf-pass').value;
+        if (pass) data.password = pass;
+        const activeEl = document.getElementById('uf-active');
+        if (activeEl) data.is_active = activeEl.checked;
+        await api(`/users/${id}`, {method:'PUT', body:data});
+        closeModal();
+        loadUsers(document.getElementById('content'));
+      } else {
+        const passVal = document.getElementById('uf-pass').value;
+        const data = {
+          username: document.getElementById('uf-username').value,
+          full_name: document.getElementById('uf-fullname').value || null,
+          role_ids: roleIds,
+        };
+        if (passVal) data.password = passVal;
+        const r = await api('/users', {method:'POST', body:data});
+        loadUsers(document.getElementById('content'));
+        if (r.temp_password) {
+          showModal('User Created — Save Password', `
+            <p>User <strong>${esc(r.item.username)}</strong> created successfully.</p>
+            <p style="margin-top:12px;font-size:12px;color:var(--text-dim)">Temporary password (copy and share securely):</p>
+            <div style="font-family:monospace;font-size:15px;letter-spacing:1px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin-top:6px;user-select:all">${esc(r.temp_password)}</div>
+            <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">Done</button></div>`);
+        } else {
+          closeModal();
+        }
+      }
+    } catch(err) { alertEl.innerHTML = showAlert(err.message); }
+  };
+}
+
+
+async function loadRoles(c, page=1) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Roles</h2><button class="btn btn-primary" id="add-role-btn">+ New Role</button></div>' + showLoading();
+  try {
+    const r = await api(`/roles?page=${page}&per_page=50`);
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Roles</h2><button class="btn btn-primary" id="add-role-btn">+ New Role</button></div>';
+    h += '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Permissions</th><th>Users</th><th>Built-in</th><th>Actions</th></tr></thead><tbody>';
+    if (r.items && r.items.length) {
+      r.items.forEach(ro => {
+        const bi = ro.is_builtin ? '<span class="badge badge-blue">Yes</span>' : 'No';
+        const permArr = Array.isArray(ro.permissions) ? ro.permissions : (typeof ro.permissions==='string'?(ro.permissions||'').split(','):[]).filter(Boolean);
+        const perms = permArr.slice(0,3).map(p=>'<span class="badge badge-yellow">'+esc(String(p).trim())+'</span>').join(' ');
+        const permMore = permArr.length > 3 ? '...' : '';
+        h += `<tr><td>${ro.id}</td><td>${esc(ro.name)}</td><td>${esc(ro.description||'-')}</td><td>${perms}${permMore}</td><td>${ro.user_count}</td><td>${bi}</td>
+          <td>${ro.is_builtin?'<span style="color:var(--text-dim)">-</span>':`<button class="btn btn-sm btn-outline" data-edit="${ro.id}">Edit</button> <button class="btn btn-sm btn-danger" data-del="${ro.id}">Del</button>`}</td></tr>`;
+      });
+    } else { h += '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">No roles</td></tr>'; }
+    h += '</tbody></table></div>';
+    h += paginationHTML(r.pagination);
+    h += '</div>';
+    c.innerHTML = h;
+    document.getElementById('add-role-btn').onclick = () => roleForm();
+    bindPagination(c, p => loadRoles(c, p));
+    c.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => roleForm(parseInt(b.dataset.edit)));
+    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delConfirm('role', b.dataset.del, `/roles/${b.dataset.del}`, ()=>loadRoles(c,page)));
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+async function roleForm(id) {
+  let item = null, allPerms = [];
+  try {
+    const pr = await api('/permissions/list');
+    allPerms = pr.permissions || [];
+    if (id) { const r = await api(`/roles/${id}`); item = r.item; }
+  } catch(err) { alert(err.message); return; }
+
+  if (item && item.is_builtin) { alert('Cannot edit built-in roles'); return; }
+
+  const t = id ? 'Edit Role' : 'New Role';
+  const rawAssigned = item
+    ? (Array.isArray(item.permissions) ? item.permissions : (item.permissions_csv||'').split(',').map(p=>p.trim()).filter(Boolean))
+    : [];
+  const assignedSet = new Set(rawAssigned);
+
+  const groups = {};
+  allPerms.forEach(p => {
+    const cat = p.split('.')[0];
+    if (!groups[cat]) groups[cat] = [];
+    groups[cat].push(p);
+  });
+
+  let availHtml = '';
+  Object.keys(groups).sort().forEach(cat => {
+    const avail = groups[cat].filter(p => !assignedSet.has(p));
+    if (!avail.length) return;
+    availHtml += `<div class="perm-group" data-cat="${esc(cat)}"><div class="perm-group-hdr">${esc(cat)}</div>`;
+    avail.forEach(p => {
+      availHtml += `<div class="perm-item" draggable="true" data-perm="${esc(p)}" ondragstart="permDragStart(event)" onclick="permMove(this,'assigned')">${esc(p)}</div>`;
+    });
+    availHtml += '</div>';
+  });
+
+  let assignedHtml = rawAssigned.map(p =>
+    `<div class="perm-item perm-assigned-item" draggable="true" data-perm="${esc(p)}" ondragstart="permDragStart(event)" onclick="permMove(this,'available')">${esc(p)} <span class="perm-x">×</span></div>`
+  ).join('');
+
+  const body = `<div id="role-alert"></div>
+    <div class="form-group"><label>Name</label><input id="rf-name" value="${esc(item?item.name:'')}" ${id?'disabled':''}></div>
+    <div class="form-group"><label>Description</label><input id="rf-desc" value="${item ? esc(item.description||'') : ''}"></div>
+    <div class="form-group"><label>Permissions</label>
+      <div class="perm-dnd">
+        <div class="perm-col">
+          <div class="perm-col-hdr">Available <small>(click to assign)</small></div>
+          <div id="perm-available" class="perm-list" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="permDrop(event,'available')">${availHtml||'<p style="color:var(--text-dim);font-size:12px;padding:8px">All permissions assigned</p>'}</div>
+        </div>
+        <div class="perm-arrows">
+          <button type="button" class="btn btn-sm btn-outline" onclick="permMoveAll('assigned')" title="Assign all">▶▶</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="permMoveAll('available')" title="Remove all">◀◀</button>
+        </div>
+        <div class="perm-col">
+          <div class="perm-col-hdr">Assigned <small>(click × to remove)</small></div>
+          <div id="perm-assigned" class="perm-list" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="permDrop(event,'assigned')">${assignedHtml||'<p style="color:var(--text-dim);font-size:12px;padding:8px">No permissions assigned yet</p>'}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="rf-save">Save</button></div>`;
+  const m = showModal(t, body);
+  m.classList.add('modal-lg');
+  document.getElementById('rf-save').onclick = async () => {
+    const alertEl = document.getElementById('role-alert');
+    try {
+      const perms = Array.from(document.querySelectorAll('#perm-assigned .perm-item'))
+        .map(el => el.dataset.perm).filter(Boolean).join(',');
+      if (!perms) { alertEl.innerHTML = showAlert('At least one permission is required'); return; }
+      if (id) {
+        await api(`/roles/${id}`, {method:'PUT', body:{description: document.getElementById('rf-desc').value, permissions: perms}});
+      } else {
+        await api('/roles', {method:'POST', body:{name: document.getElementById('rf-name').value, description: document.getElementById('rf-desc').value, permissions: perms}});
+      }
+      closeModal();
+      loadRoles(document.getElementById('content'));
+    } catch(err) { alertEl.innerHTML = showAlert(err.message); }
+  };
+}
+
+
+function permDragStart(event) {
+  event.dataTransfer.setData('text/perm', event.target.dataset.perm);
+  event.dataTransfer.setData('text/src', event.target.closest('.perm-list').id);
+  event.dataTransfer.effectAllowed = 'move';
+}
+
+function permDrop(event, target) {
+  event.preventDefault();
+  event.currentTarget.classList.remove('drag-over');
+  const perm = event.dataTransfer.getData('text/perm');
+  const srcId = event.dataTransfer.getData('text/src');
+  const dstId = target === 'assigned' ? 'perm-assigned' : 'perm-available';
+  if (!perm || srcId === dstId) return;
+  if (target === 'assigned') movePermToAssigned(perm);
+  else movePermToAvailable(perm);
+}
+
+function permMove(el, target) {
+  const perm = el.dataset.perm;
+  if (target === 'assigned') movePermToAssigned(perm);
+  else movePermToAvailable(perm);
+}
+
+function movePermToAssigned(perm) {
+  const avail = document.getElementById('perm-available');
+  if (!avail) return;
+  const el = avail.querySelector(`[data-perm="${CSS.escape(perm)}"]`);
+  if (!el) return;
+  const group = el.closest('.perm-group');
+  el.remove();
+  if (group && !group.querySelector('.perm-item')) group.remove();
+  const placeholder = avail.querySelector('p');
+  if (!avail.querySelector('.perm-item') && !placeholder) {
+    avail.insertAdjacentHTML('beforeend','<p style="color:var(--text-dim);font-size:12px;padding:8px">All permissions assigned</p>');
+  }
+  const assigned = document.getElementById('perm-assigned');
+  if (!assigned) return;
+  assigned.querySelector('p')?.remove();
+  const newEl = document.createElement('div');
+  newEl.className = 'perm-item perm-assigned-item';
+  newEl.draggable = true;
+  newEl.dataset.perm = perm;
+  newEl.innerHTML = esc(perm) + ' <span class="perm-x">×</span>';
+  newEl.setAttribute('ondragstart', 'permDragStart(event)');
+  newEl.setAttribute('onclick', "permMove(this,'available')");
+  assigned.appendChild(newEl);
+}
+
+function movePermToAvailable(perm) {
+  const assigned = document.getElementById('perm-assigned');
+  if (!assigned) return;
+  const el = assigned.querySelector(`[data-perm="${CSS.escape(perm)}"]`);
+  if (!el) return;
+  el.remove();
+  if (!assigned.querySelector('.perm-item')) {
+    assigned.insertAdjacentHTML('beforeend','<p style="color:var(--text-dim);font-size:12px;padding:8px">No permissions assigned yet</p>');
+  }
+  const avail = document.getElementById('perm-available');
+  if (!avail) return;
+  avail.querySelector('p')?.remove();
+  const cat = perm.split('.')[0];
+  let group = avail.querySelector(`.perm-group[data-cat="${CSS.escape(cat)}"]`);
+  if (!group) {
+    group = document.createElement('div');
+    group.className = 'perm-group';
+    group.dataset.cat = cat;
+    group.innerHTML = `<div class="perm-group-hdr">${esc(cat)}</div>`;
+    const groups = Array.from(avail.querySelectorAll('.perm-group'));
+    const before = groups.find(g => g.dataset.cat > cat);
+    if (before) avail.insertBefore(group, before);
+    else avail.appendChild(group);
+  }
+  const newEl = document.createElement('div');
+  newEl.className = 'perm-item';
+  newEl.draggable = true;
+  newEl.dataset.perm = perm;
+  newEl.textContent = perm;
+  newEl.setAttribute('ondragstart', 'permDragStart(event)');
+  newEl.setAttribute('onclick', "permMove(this,'assigned')");
+  group.appendChild(newEl);
+}
+
+function permMoveAll(target) {
+  if (target === 'assigned') {
+    Array.from(document.querySelectorAll('#perm-available .perm-item')).forEach(el => movePermToAssigned(el.dataset.perm));
+  } else {
+    Array.from(document.querySelectorAll('#perm-assigned .perm-item')).forEach(el => movePermToAvailable(el.dataset.perm));
+  }
+}
+
+
+async function loadAudit(c, page=1) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Audit Log</h2></div>' + showLoading();
+  try {
+    const r = await api(`/audit?page=${page}&per_page=50`);
+    let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Audit Log</h2></div>';
+    h += '<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Admin</th><th>Action</th><th>Entity</th><th>Entity ID</th><th>Description</th><th>IP</th><th>Time</th></tr></thead><tbody>';
+    if (r.items && r.items.length) {
+      r.items.forEach(l => {
+        h += `<tr><td>${l.id}</td><td>${l.admin_id||'-'}</td><td><span class="badge badge-blue">${esc(l.action)}</span></td><td>${esc(l.entity||'-')}</td><td>${l.entity_id||'-'}</td><td>${esc(l.description||'-')}</td><td>${esc(l.ip_address||'-')}</td><td>${fmtDate(l.created_at)}</td></tr>`;
+      });
+    } else { h += '<tr><td colspan="8" style="text-align:center;color:var(--text-dim)">No audit logs</td></tr>'; }
+    h += '</tbody></table></div>';
+    h += paginationHTML(r.pagination);
+    h += '</div>';
+    c.innerHTML = h;
+    bindPagination(c, p => loadAudit(c, p));
+  } catch(err) { c.innerHTML = showAlert(err.message); }
+  markPageLoaded();
+}
+
+
+function loadExports(c) {
+  let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Data Exports</h2></div>';
+  h += '<div class="stats-grid">';
+  h += exportCard('Leads', 'Export all lead records (no PII) as CSV', '/export/leads', 'leads_export.csv');
+  h += exportCard('Subscribers', 'Export all subscriber records as CSV', '/export/subscribers', 'subscribers.csv');
+  h += exportCard('Audit Logs', 'Export all audit log entries as CSV', '/export/audit', 'audit_logs.csv');
+  h += '</div>';
+  c.innerHTML = h;
+  c.querySelectorAll('[data-export]').forEach(b => {
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = 'Downloading...';
+      try {
+        const url = API + b.dataset.export;
+        const r = await fetch(url, {credentials:'same-origin'});
+        if (r.status === 401 || r.status === 403) { S.user=null; go('login'); return; }
+        if (!r.ok) { const d = await r.json().catch(()=>({})); throw new Error(d.detail||'Export failed'); }
+        const blob = await r.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = b.dataset.fname;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch(err) { alert(err.message); }
+      finally { b.disabled = false; b.textContent = 'Download CSV'; }
+    };
+  });
+  markPageLoaded();
+}
+
+function exportCard(title, desc, path, fname) {
+  return `<div class="stat-card"><div class="label">${esc(title)}</div><p style="font-size:13px;color:var(--text-dim);margin:8px 0 14px">${esc(desc)}</p>
+    <button class="btn btn-primary btn-sm" data-export="${path}" data-fname="${fname}">Download CSV</button></div>`;
+}
+
+
+function loadSettings(c) {
+  let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Settings</h2></div>';
+  h += '<div class="card" style="max-width:480px">';
+  h += '<h3 style="font-size:15px;color:var(--text-bright);margin-bottom:16px">Change Login / Password</h3>';
+  h += '<div id="settings-alert"></div>';
+  h += '<div class="form-group"><label>New Username (leave blank to keep current)</label><input id="s-username" type="text" value="' + esc(S.user ? S.user.username : '') + '"></div>';
+  h += '<div class="form-group"><label>Current Password (required)</label><input id="s-curpass" type="password" required></div>';
+  h += '<div class="form-group"><label>New Password (leave blank to keep current)</label><input id="s-newpass" type="password" minlength="12"></div>';
+  h += '<div class="form-group"><label>Confirm New Password</label><input id="s-newpass2" type="password" minlength="12"></div>';
+  h += '<button class="btn btn-primary" id="s-save">Save Changes</button>';
+  h += '</div>';
+  c.innerHTML = h;
+  markPageLoaded();
+
+  document.getElementById('s-save').onclick = async () => {
+    const alertEl = document.getElementById('settings-alert');
+    alertEl.innerHTML = '';
+    const currentPassword = document.getElementById('s-curpass').value;
+    const newUsername = document.getElementById('s-username').value.trim();
+    const newPassword = document.getElementById('s-newpass').value;
+    const confirmPassword = document.getElementById('s-newpass2').value;
+
+    if (!currentPassword) {
+      alertEl.innerHTML = showAlert('Current password is required');
+      return;
+    }
+    if (newPassword && newPassword !== confirmPassword) {
+      alertEl.innerHTML = showAlert('New passwords do not match');
+      return;
+    }
+
+    const data = { current_password: currentPassword };
+    if (newUsername && newUsername !== (S.user ? S.user.username : '')) {
+      data.username = newUsername;
+    }
+    if (newPassword) {
+      data.new_password = newPassword;
+    }
+    if (!data.username && !data.new_password) {
+      alertEl.innerHTML = showAlert('No changes to save');
+      return;
+    }
+
+    try {
+      const r = await api('/profile', {method:'PUT', body:data});
+      alertEl.innerHTML = showAlert(r.message || 'Profile updated. Please log in again.', 'ok');
+      setTimeout(() => { S.user = null; go('login'); }, 1500);
+    } catch(err) {
+      alertEl.innerHTML = showAlert(err.message);
+    }
+  };
+}
+
+
+async function loadChatbot(c) {
+  c.innerHTML = '<div class="page-hdr"><h2 data-testid="admin-page-title">Chatbot</h2></div>' + showLoading();
+  let qaData = {items:[], pagination:{}}, sugData = {items:[]};
+  try {
+    const [qr, sgr] = await Promise.all([
+      api('/chatbot/qa?per_page=50').catch(()=>({items:[],pagination:{}})),
+      api('/chatbot/suggestions').catch(()=>({items:[]})),
+    ]);
+    qaData = qr;
+    sugData = sgr;
+  } catch(err) {
+    c.innerHTML = showAlert('Failed to load chatbot data: ' + err.message);
+    return;
+  }
+
+  let h = '<div class="page-hdr"><h2 data-testid="admin-page-title">Chatbot</h2></div>';
+
+  h += `<div class="page-hdr" style="margin-top:0"><h3 style="font-size:16px">Q&amp;A Entries</h3>
+    <button class="btn btn-primary" id="btn-add-qa">+ Add Q&amp;A</button></div>`;
+  h += '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Keywords (RU)</th><th>Answer preview</th><th>Category</th><th>Active</th><th>Demo</th><th>Actions</th></tr></thead><tbody id="qa-tbody">';
+  const qaItems = (qaData.items || []);
+  if (!qaItems.length) {
+    h += '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">No Q&amp;A entries</td></tr>';
+  } else {
+    qaItems.forEach(q => {
+      const kw = (q.keywords||[]).join(', ');
+      const ans = (q.answer_ru||'').substring(0,60) + ((q.answer_ru||'').length>60?'…':'');
+      h += `<tr>
+        <td>${q.id}</td>
+        <td style="max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" title="${esc(kw)}">${esc(kw)}</td>
+        <td style="max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" title="${esc(q.answer_ru)}">${esc(ans)}</td>
+        <td>${esc(q.category||'')}</td>
+        <td>${q.is_active?'✓':'✗'}</td>
+        <td>${q.is_demo?'✓':'✗'}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sm btn-secondary" data-qa-edit="${q.id}">Edit</button>
+          <button class="btn btn-sm btn-secondary" data-qa-trans="${q.id}" title="View/edit translations per language">Translations</button>
+          <button class="btn btn-sm btn-secondary" data-qa-retranslate="${q.id}" title="Re-translate all languages from RU">Re-translate all</button>
+          <button class="btn btn-sm btn-danger" data-qa-del="${q.id}">Del</button>
+        </td>
+      </tr>`;
+    });
+  }
+  h += '</tbody></table></div>';
+
+  h += `<div class="page-hdr" style="margin-top:24px"><h3 style="font-size:16px">Suggestions</h3>
+    <button class="btn btn-primary" id="btn-add-sug">+ Add Suggestion</button></div>`;
+  h += '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Text (RU)</th><th>QA ID</th><th>Sort</th><th>Active</th><th>Demo</th><th>Actions</th></tr></thead><tbody id="sug-tbody">';
+  const sugItems = (sugData.items || []);
+  if (!sugItems.length) {
+    h += '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">No suggestions</td></tr>';
+  } else {
+    sugItems.forEach(s => {
+      h += `<tr>
+        <td>${s.id}</td>
+        <td style="max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" title="${esc(s.text_ru)}">${esc(s.text_ru)}</td>
+        <td>${s.qa_id||'-'}</td>
+        <td>${s.sort_order}</td>
+        <td>${s.is_active?'✓':'✗'}</td>
+        <td>${s.is_demo?'✓':'✗'}</td>
+        <td>
+          <button class="btn btn-sm btn-secondary" data-sug-edit="${s.id}">Edit</button>
+          <button class="btn btn-sm btn-danger" data-sug-del="${s.id}">Del</button>
+        </td>
+      </tr>`;
+    });
+  }
+  h += '</tbody></table></div>';
+
+  c.innerHTML = h;
+  markPageLoaded();
+
+  document.getElementById('btn-add-qa').onclick = () => qaForm(null, () => loadChatbot(c));
+  c.querySelectorAll('[data-qa-edit]').forEach(b => b.onclick = () => qaForm(parseInt(b.dataset.qaEdit), () => loadChatbot(c)));
+  c.querySelectorAll('[data-qa-trans]').forEach(b => b.onclick = () => translationsEditor(parseInt(b.dataset.qaTrans)));
+  c.querySelectorAll('[data-qa-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete Q&A #' + b.dataset.qaDel + '?')) return;
+    try { await api('/chatbot/qa/' + b.dataset.qaDel, {method:'DELETE'}); loadChatbot(c); }
+    catch(err) { alert(err.message); }
+  });
+  c.querySelectorAll('[data-qa-retranslate]').forEach(b => b.onclick = async () => {
+    b.disabled = true; b.textContent = '…';
+    try { await api('/chatbot/qa/' + b.dataset.qaRetranslate + '/retranslate', {method:'POST'}); loadChatbot(c); }
+    catch(err) { b.disabled=false; b.textContent='Re-translate'; alert(err.message); }
+  });
+
+  document.getElementById('btn-add-sug').onclick = () => sugForm(null, () => loadChatbot(c));
+  c.querySelectorAll('[data-sug-edit]').forEach(b => b.onclick = () => sugForm(parseInt(b.dataset.sugEdit), () => loadChatbot(c)));
+  c.querySelectorAll('[data-sug-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete suggestion #' + b.dataset.sugDel + '?')) return;
+    try { await api('/chatbot/suggestions/' + b.dataset.sugDel, {method:'DELETE'}); loadChatbot(c); }
+    catch(err) { alert(err.message); }
+  });
+}
+
+const _CHATBOT_LANGS = [
+  {code:'kk',label:'Казахский (kk)'},{code:'en',label:'English (en)'},
+  {code:'zh-CN',label:'中文 (zh-CN)'},{code:'de',label:'Deutsch (de)'},
+  {code:'fr',label:'Français (fr)'},{code:'it',label:'Italiano (it)'},
+  {code:'sr',label:'Српски (sr)'},{code:'ja',label:'日本語 (ja)'},
+  {code:'es',label:'Español (es)'},{code:'pt',label:'Português (pt)'},
+  {code:'ar',label:'العربية (ar)'},{code:'tr',label:'Türkçe (tr)'},
+  {code:'hi',label:'हिन्दी (hi)'},{code:'ko',label:'한국어 (ko)'},
+  {code:'uz',label:'Oʻzbekcha (uz)'},{code:'pl',label:'Polski (pl)'},
+  {code:'nl',label:'Nederlands (nl)'},{code:'uk',label:'Українська (uk)'},
+];
+
+async function qaForm(id, onSaved) {
+  let item = null;
+  if (id) {
+    try { const r = await api('/chatbot/qa/' + id); item = r.item; } catch(err) { alert(err.message); return; }
+  }
+  const body = `<div id="qa-alert"></div>
+    <div class="form-group"><label>Keywords (RU) — one per line</label>
+      <textarea id="qa-keywords" rows="4" style="resize:vertical">${esc((item?.keywords||[]).join('\n'))}</textarea></div>
+    <div class="form-group"><label>Answer (RU)</label>
+      <textarea id="qa-answer" rows="5" style="resize:vertical">${esc(item?.answer_ru||'')}</textarea></div>
+    <div class="form-group"><label>Category (optional)</label>
+      <input id="qa-category" type="text" value="${esc(item?.category||'')}"></div>
+    <div class="form-group"><label>Sort Order</label>
+      <input id="qa-sort" type="number" value="${item?.sort_order||0}" style="width:100px"></div>
+    <div class="form-group" style="display:flex;gap:20px">
+      <label><input type="checkbox" id="qa-active" ${item===null||item?.is_active?'checked':''}> Active</label>
+      <label><input type="checkbox" id="qa-demo" ${item?.is_demo?'checked':''}> Demo</label>
+    </div>
+    <p style="font-size:12px;color:var(--text-dim);margin-top:4px">After saving, use "Translations" to review/correct each language.</p>`;
+  openModal2(id ? 'Edit Q&A #'+id : 'New Q&A', body, async () => {
+    const keywords = (document.getElementById('qa-keywords').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const answer_ru = (document.getElementById('qa-answer').value||'').trim();
+    if (!keywords.length || !answer_ru) { document.getElementById('qa-alert').innerHTML = showAlert('Keywords and answer are required'); return false; }
+    const data = {
+      keywords, answer_ru,
+      category: document.getElementById('qa-category').value.trim() || null,
+      sort_order: parseInt(document.getElementById('qa-sort').value)||0,
+      is_active: document.getElementById('qa-active').checked,
+      is_demo: document.getElementById('qa-demo').checked,
+    };
+    document.getElementById('qa-alert').innerHTML = '<div class="alert alert-info">Translating to 18 languages… this may take a few seconds.</div>';
+    try {
+      if (id) await api('/chatbot/qa/'+id, {method:'PUT', body:data});
+      else await api('/chatbot/qa', {method:'POST', body:data});
+      return true;
+    } catch(err) { document.getElementById('qa-alert').innerHTML = showAlert(err.message); return false; }
+  }, onSaved);
+}
+
+
+async function translationsEditor(qaId) {
+  let item = null;
+  try { const r = await api('/chatbot/qa/' + qaId); item = r.item; } catch(err) { alert(err.message); return; }
+
+  const langOpts = _CHATBOT_LANGS.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
+  const firstLang = _CHATBOT_LANGS[0].code;
+  const firstTrans = (item.translations||{})[firstLang] || {};
+
+  let m = document.getElementById('trans-modal');
+  if (!m) { m = document.createElement('div'); m.id = 'trans-modal'; m.className = 'modal-overlay'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <h3>Translations — Q&amp;A #${qaId}</h3>
+      <button class="modal-close" id="tm-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <select id="tm-lang" style="flex:1">${langOpts}</select>
+        <button class="btn btn-secondary" id="tm-auto">Auto-translate from RU</button>
+      </div>
+      <div id="tm-alert"></div>
+      <div class="form-group">
+        <label>RU keywords (reference, read-only)</label>
+        <textarea rows="3" style="resize:vertical;background:var(--bg-dim,#1a1a2e);color:var(--text-dim)" readonly>${esc((item.keywords||[]).join('\n'))}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Keywords in selected language — one per line</label>
+        <textarea id="tm-keywords" rows="3" style="resize:vertical">${esc((firstTrans.keywords||[]).join('\n'))}</textarea>
+      </div>
+      <div class="form-group">
+        <label>RU answer (reference, read-only)</label>
+        <textarea rows="4" style="resize:vertical;background:var(--bg-dim,#1a1a2e);color:var(--text-dim)" readonly>${esc(item.answer_ru||'')}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Answer in selected language</label>
+        <textarea id="tm-answer" rows="4" style="resize:vertical">${esc(firstTrans.answer||'')}</textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="tm-cancel">Close</button>
+      <button class="btn btn-primary" id="tm-save">Save this language</button>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+
+  const close = () => { m.style.display = 'none'; };
+  document.getElementById('tm-close').onclick = close;
+  document.getElementById('tm-cancel').onclick = close;
+
+  const trans = item.translations || {};
+  document.getElementById('tm-lang').onchange = function() {
+    const lang = this.value;
+    const t = trans[lang] || {};
+    document.getElementById('tm-keywords').value = (t.keywords||[]).join('\n');
+    document.getElementById('tm-answer').value = t.answer || '';
+    document.getElementById('tm-alert').innerHTML = '';
+  };
+
+  document.getElementById('tm-auto').onclick = async () => {
+    const lang = document.getElementById('tm-lang').value;
+    const alertEl = document.getElementById('tm-alert');
+    alertEl.innerHTML = '<div class="alert alert-info">Translating…</div>';
+    try {
+      const r = await api('/chatbot/qa/'+qaId+'/retranslate/'+encodeURIComponent(lang), {method:'POST'});
+      trans[lang] = r.translation || {};
+      document.getElementById('tm-keywords').value = (trans[lang].keywords||[]).join('\n');
+      document.getElementById('tm-answer').value = trans[lang].answer || '';
+      alertEl.innerHTML = showAlert('Auto-translated. Review and save if correct.', 'ok');
+    } catch(err) { alertEl.innerHTML = showAlert(err.message); }
+  };
+
+  document.getElementById('tm-save').onclick = async () => {
+    const lang = document.getElementById('tm-lang').value;
+    const alertEl = document.getElementById('tm-alert');
+    const keywords = (document.getElementById('tm-keywords').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const answer = (document.getElementById('tm-answer').value||'').trim();
+    if (!answer) { alertEl.innerHTML = showAlert('Answer is required'); return; }
+    try {
+      await api('/chatbot/qa/'+qaId+'/translations/'+encodeURIComponent(lang), {method:'PATCH', body:{keywords, answer}});
+      trans[lang] = {keywords, answer};
+      alertEl.innerHTML = showAlert('Saved', 'ok');
+    } catch(err) { alertEl.innerHTML = showAlert(err.message); }
+  };
+}
+
+async function sugForm(id, onSaved) {
+  let item = null;
+  if (id) {
+    try { const r = await api('/chatbot/suggestions'); item = (r.items||[]).find(s=>s.id===id)||null; } catch(err) { alert(err.message); return; }
+  }
+  const body = `<div id="sug-alert"></div>
+    <div class="form-group"><label>Text (RU)</label>
+      <input id="sug-text" type="text" maxlength="500" value="${esc(item?.text_ru||'')}"></div>
+    <div class="form-group"><label>Linked Q&A ID (optional)</label>
+      <input id="sug-qa-id" type="number" value="${item?.qa_id||''}"></div>
+    <div class="form-group"><label>Sort Order</label>
+      <input id="sug-sort" type="number" value="${item?.sort_order||0}" style="width:100px"></div>
+    <div class="form-group" style="display:flex;gap:20px">
+      <label><input type="checkbox" id="sug-active" ${item===null||item?.is_active?'checked':''}> Active</label>
+      <label><input type="checkbox" id="sug-demo" ${item?.is_demo?'checked':''}> Demo</label>
+    </div>`;
+  openModal2(id ? 'Edit Suggestion #'+id : 'New Suggestion', body, async () => {
+    const text_ru = (document.getElementById('sug-text').value||'').trim();
+    if (!text_ru) { document.getElementById('sug-alert').innerHTML = showAlert('Text is required'); return false; }
+    const qaIdVal = document.getElementById('sug-qa-id').value;
+    const data = {
+      text_ru,
+      qa_id: qaIdVal ? parseInt(qaIdVal) : null,
+      sort_order: parseInt(document.getElementById('sug-sort').value)||0,
+      is_active: document.getElementById('sug-active').checked,
+      is_demo: document.getElementById('sug-demo').checked,
+    };
+    try {
+      if (id) await api('/chatbot/suggestions/'+id, {method:'PUT', body:data});
+      else await api('/chatbot/suggestions', {method:'POST', body:data});
+      return true;
+    } catch(err) { document.getElementById('sug-alert').innerHTML = showAlert(err.message); return false; }
+  }, onSaved);
+}
+
+function openModal2(title, bodyHtml, onConfirm, onSaved) {
+  let m = document.getElementById('modal2');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'modal2';
+    m.className = 'modal-overlay';
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div class="modal" style="max-width:560px">
+    <div class="modal-header"><h3>${esc(title)}</h3><button class="modal-close" id="m2-close">&times;</button></div>
+    <div class="modal-body">${bodyHtml}</div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="m2-cancel">Cancel</button>
+      <button class="btn btn-primary" id="m2-ok">Save</button>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+  const close = () => { m.style.display = 'none'; };
+  document.getElementById('m2-close').onclick = close;
+  document.getElementById('m2-cancel').onclick = close;
+  document.getElementById('m2-ok').onclick = async () => {
+    const ok = await onConfirm();
+    if (ok) { close(); if (onSaved) onSaved(); }
+  };
+}
+
+
+function generatePassword() {
+  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const lower = 'abcdefghijklmnopqrstuvwxyz';
+  const digits = '0123456789';
+  const special = '!@#$%^&*()_+-=[]{}|;:,.<>?/~';
+  const all = upper + lower + digits + special;
+  const arr = new Uint8Array(12);
+  crypto.getRandomValues(arr);
+  const pw = [
+    upper[arr[0] % upper.length],
+    lower[arr[1] % lower.length],
+    digits[arr[2] % digits.length],
+    special[arr[3] % special.length],
+  ];
+  for (let i = 4; i < 12; i++) pw.push(all[arr[i] % all.length]);
+  const sh = new Uint8Array(pw.length);
+  crypto.getRandomValues(sh);
+  for (let i = pw.length - 1; i > 0; i--) {
+    const j = sh[i] % (i + 1);
+    [pw[i], pw[j]] = [pw[j], pw[i]];
+  }
+  return pw.join('');
+}
+
+
+function deactivateUserConfirm(id, onDone) {
+  const body = `<p style="margin-bottom:16px;color:var(--text)">Deactivate admin user (ID: ${esc(id)})? The user will be unable to log in. This can be reversed via Edit.</p>
+    <div id="deact-alert"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-danger" id="deact-confirm">Deactivate</button></div>`;
+  showModal('Confirm Deactivation', body);
+  document.getElementById('deact-confirm').onclick = async () => {
+    try { await api(`/users/${id}`, {method:'DELETE'}); closeModal(); onDone(); }
+    catch(err) { document.getElementById('deact-alert').innerHTML = showAlert(err.message); }
+  };
+}
+
+
+function delConfirm(entity, id, apiPath, onDone) {
+  const body = `<p style="margin-bottom:16px;color:var(--text)">Are you sure you want to delete this ${esc(entity)} (ID: ${esc(id)})? This action cannot be undone.</p>
+    <div id="del-alert"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button class="btn btn-danger" id="del-confirm">Delete</button></div>`;
+  showModal('Confirm Delete', body);
+  document.getElementById('del-confirm').onclick = async () => {
+    try { await api(apiPath, {method:'DELETE'}); closeModal(); onDone(); }
+    catch(err) { document.getElementById('del-alert').innerHTML = showAlert(err.message); }
+  };
+}
+
+
+async function init() {
+  try {
+    const me = await api('/me');
+    S.user = me;
+    const r = hashRoute();
+    S.page = r.page === 'login' ? 'dashboard' : r.page;
+    S.pageData = {id: r.id};
+  } catch {
+    S.page = 'login';
+  }
+  render();
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Background tasks dependencies for Alpha Terminal v1.2
+
+# Job scheduling
+APScheduler==3.10.4
+
+# Image processing (for Media API)
+Pillow==10.2.0
